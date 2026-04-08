@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viagem Europa - Julho 2026</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263548;
+      --accent-pl: #dc2626;
+      --accent-it: #16a34a;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-bright: #f8fafc;
+      --border: #334155;
+      --gold: #f59e0b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      color: var(--text-bright);
+      margin-bottom: 0.3rem;
+    }
+    .hero .flags { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .hero .dates {
+      color: var(--gold);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .hero .route {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0.5rem 1rem;
+      scrollbar-width: thin;
+    }
+    .nav a {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav a:hover, .nav a.active {
+      background: var(--card);
+      color: var(--text-bright);
+    }
+    .nav a.pl { border-left: 3px solid var(--accent-pl); }
+    .nav a.it { border-left: 3px solid var(--accent-it); }
+
+    /* Main */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    /* Logistics bar */
+    .logistics {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .logistics h2 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+    .logistics .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.6rem;
+    }
+    .logistics .item {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.4rem 0;
+    }
+    .logistics .item strong {
+      color: var(--text);
+    }
+    .logistics .pending {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 2.5rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-header.poland { border-bottom-color: var(--accent-pl); }
+    .section-header.italy { border-bottom-color: var(--accent-it); }
+    .section-header .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge.pl { background: var(--accent-pl); color: white; }
+    .badge.it { background: var(--accent-it); color: white; }
+    .section-header h2 {
+      font-size: 1.3rem;
+      color: var(--text-bright);
+    }
+    .section-header .period {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    /* Day card */
+    .day {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.8rem;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+    .day:hover { background: var(--card-hover); }
+    .day-header {
+      display: flex;
+      align-items: center;
+      padding: 0.8rem 1.2rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-header .date {
+      font-weight: 700;
+      color: var(--gold);
+      min-width: 55px;
+      font-size: 0.9rem;
+    }
+    .day-header .title {
+      font-weight: 600;
+      color: var(--text-bright);
+      flex: 1;
+    }
+    .day-header .arrow {
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      font-size: 0.8rem;
+    }
+    .day.open .day-header .arrow { transform: rotate(90deg); }
+    .day-body {
+      display: none;
+      padding: 0 1.2rem 1rem;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .day.open .day-body { display: block; }
+    .day-body ul {
+      list-style: none;
+      padding: 0;
+    }
+    .day-body ul li {
+      padding: 0.3rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .day-body ul li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .day-body .tip {
+      background: #1a2744;
+      border-left: 3px solid var(--gold);
+      padding: 0.5rem 0.8rem;
+      margin-top: 0.5rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+    .day-body .transport {
+      background: #1a2332;
+      border-left: 3px solid #3b82f6;
+      padding: 0.5rem 0.8rem;
+      margin-top: 0.5rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.85rem;
+      color: #93c5fd;
+    }
+    .day-body .question {
+      background: #2d1f1f;
+      border-left: 3px solid var(--accent-pl);
+      padding: 0.5rem 0.8rem;
+      margin-top: 0.5rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.85rem;
+      color: #fca5a5;
+    }
+    .day-body h4 {
+      color: var(--text-bright);
+      margin: 0.8rem 0 0.3rem;
+      font-size: 0.9rem;
+    }
+    .day-body p {
+      margin: 0.3rem 0;
+    }
+
+    /* Checklist */
+    .checklist {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .checklist h2 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.4rem 0;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .checklist input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+    }
+    .checklist input:checked + span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Timeline connector */
+    .travel-connector {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1.2rem;
+      color: #60a5fa;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .travel-connector .line {
+      flex: 1;
+      height: 1px;
+      background: #334155;
+    }
+
+    /* Summary table */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .summary-table th {
+      text-align: left;
+      color: var(--text-muted);
+      padding: 0.4rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .summary-table td {
+      padding: 0.4rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.6rem; }
+      .section-header { flex-wrap: wrap; }
+      .section-header .period { margin-left: 0; width: 100%; margin-top: 0.3rem; }
+      .day-header .date { min-width: 45px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="flags">&#127477;&#127473; &#127470;&#127481;</div>
+  <h1>Europa Julho 2026</h1>
+  <div class="dates">09/Jul - 30/Jul (22 dias)</div>
+  <div class="route">Cracovia > Wroclaw > Torun > Gdansk > Veneza > Florenca > Siena > Val d'Orcia > Volterra > Lucca > Veneza</div>
+</div>
+
+<nav class="nav" id="nav">
+  <a href="#cracovia" class="pl">Cracovia</a>
+  <a href="#wroclaw" class="pl">Wroclaw</a>
+  <a href="#silesia" class="pl">Silesia</a>
+  <a href="#torun" class="pl">Torun</a>
+  <a href="#gdansk" class="pl">Gdansk</a>
+  <a href="#veneza" class="it">Veneza</a>
+  <a href="#florenca" class="it">Florenca</a>
+  <a href="#siena" class="it">Siena</a>
+  <a href="#valdorcia" class="it">Val d'Orcia</a>
+  <a href="#volterra" class="it">Volterra</a>
+  <a href="#lucca" class="it">Lucca</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+
+<div class="container">
+
+  <!-- LOGISTICS -->
+  <div class="logistics">
+    <h2>Logistica Pendente</h2>
+    <div class="grid">
+      <div class="item"><strong>Aereo interno:</strong> <span class="pending">Reservar</span></div>
+      <div class="item"><strong>Hospedagem 8-13 (Cracovia):</strong> <span class="pending">Reservar (apt reservado 08/07)</span></div>
+      <div class="item"><strong>Hospedagem 13-18 (Wroclaw/Torun):</strong> <span class="pending">Reservar</span></div>
+      <div class="item"><strong>Hospedagem 18-30 (Italia):</strong> <span class="pending">Reservar</span></div>
+      <div class="item"><strong>Carro aluguel Polonia:</strong> <span class="pending">12-18/Jul</span></div>
+      <div class="item"><strong>Seguro carro:</strong> <span class="pending">Providenciar</span></div>
+      <div class="item"><strong>Voo Gdansk > Veneza:</strong> <span class="pending">18/Jul ate 13h</span></div>
+      <div class="item"><strong>Voo Veneza > Recife:</strong> 30/Jul 19h</div>
+      <div class="item"><strong>Carro aluguel Toscana:</strong> <span class="pending">A partir de 25/Jul (Siena)</span></div>
+      <div class="item"><strong>Devolver carro Polonia:</strong> 18/Jul Gdansk Aeroporto ate 11h</div>
+    </div>
+  </div>
+
+  <!-- CRACOVIA -->
+  <section class="section" id="cracovia">
+    <div class="section-header poland">
+      <span class="badge pl">Polonia</span>
+      <h2>Cracovia (Krakow)</h2>
+      <span class="period">09-12 Jul | 4 dias</span>
+    </div>
+
+    <div class="day open">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">09/Jul</span>
+        <span class="title">Chegada e Cidade Velha (Stare Miasto)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Praca Principal (Rynek Glowny)</li>
+          <li>Basilica de Santa Maria - subir a torre para vistas</li>
+          <li>Cloth Hall (Sukiennice) - souvenirs e cafes</li>
+          <li>Almoco: pierogi em restaurante local</li>
+          <li>Noite: passeio pelas ruas iluminadas</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">10/Jul</span>
+        <span class="title">Castelo de Wawel e Kazimierz</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Manha: Castelo de Wawel (catedral, palacio real)</li>
+          <li>Tarde: Bairro Judeu Kazimierz - sinagogas, street art, vibe boemia</li>
+          <li>Jantar: restaurante judaico-polones (experimentar zurek)</li>
+        </ul>
+        <div class="tip">Reservar ingressos do Wawel online com antecedencia!</div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">11/Jul</span>
+        <span class="title">Mina de Sal de Wieliczka</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Manha/tarde: Mina de Sal (UNESCO) - capelas esculpidas em sal</li>
+          <li>Tour guiado obrigatorio</li>
+          <li>Tarde livre para compras ou centro</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">12/Jul</span>
+        <span class="title">Dia livre com carro - Auschwitz (opcional)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Pega carro meio-dia</li>
+          <li>Opcao: ir a Auschwitz (~70 km) e voltar para Cracovia</li>
+        </ul>
+        <div class="question">Decidir: visitar Auschwitz no dia 12 ou no dia 13 (caminho para Wroclaw)?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WROCLAW -->
+  <div class="travel-connector"><span class="line"></span>Cracovia > Wroclaw (carro ~270 km)<span class="line"></span></div>
+
+  <section class="section" id="wroclaw">
+    <div class="section-header poland">
+      <span class="badge pl">Polonia</span>
+      <h2>Wroclaw (Breslavia)</h2>
+      <span class="period">13-15 Jul | 3 dias</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">13/Jul</span>
+        <span class="title">Chegada via Auschwitz (opcional)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Manha livre em Cracovia</li>
+          <li>12h: saida de carro para Auschwitz (~70 km)</li>
+          <li>Tarde: tour guiado em Auschwitz-Birkenau</li>
+          <li>Final da tarde: seguir para Wroclaw (~200 km)</li>
+        </ul>
+        <div class="tip">Reservar tour com antecedencia via site oficial ou GetYourGuide</div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">14/Jul</span>
+        <span class="title">Praca Rynek e Centro Historico</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Praca do Mercado: Prefeitura gotica, fachadas renascentistas</li>
+          <li>Caca aos anoes de bronze (600+ estatuas pela cidade)</li>
+          <li>Almoco com vista para a praca</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">15/Jul</span>
+        <span class="title">Ilhas do Oder e Catedral</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Passeio pelas ilhas do rio Oder (alugar bike opcional)</li>
+          <li>Catedral de Sao Joao Batista - gotico, subir para vistas</li>
+          <li>Museu Panorama de Raclawice (pintura imersiva seculo XIX, ~PLN 30)</li>
+          <li>Tarde livre para relaxar</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SILESIA -->
+  <section class="section" id="silesia">
+    <div class="section-header poland">
+      <span class="badge pl">Polonia</span>
+      <h2>Regiao da Silesia e Castelo de Ksiaz</h2>
+      <span class="period">16 Jul | 1 dia</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">16/Jul</span>
+        <span class="title">Ksiaz, Igreja da Paz e Stara Kopalnia</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <h4>07h-08h: Saida de Wroclaw</h4>
+        <p>Cafe reforcado, dirigir pela A4/E40 (~1h para Swidnica)</p>
+
+        <h4>08h30-10h: Igreja da Paz em Swidnica (UNESCO)</h4>
+        <ul>
+          <li>Uma das maiores igrejas de madeira do mundo (sec. XVII)</li>
+          <li>Construida sem pregos, interiores barrocos</li>
+          <li>Tour ~1h, PLN 15-25/adulto</li>
+        </ul>
+
+        <h4>10h30-13h30: Castelo de Ksiaz</h4>
+        <ul>
+          <li>Salas barrocas, historia da princesa Daisy (~1h)</li>
+          <li>Jardins com terracos e vistas do rio Pelcznica (~30min)</li>
+          <li>Tuneis Nazistas (Projeto Riese) - tour ~45min-1h, use casaco</li>
+          <li>Almoco no restaurante do castelo (PLN 40-60/pessoa)</li>
+          <li>Ingressos: PLN 60-90 + tuneis PLN 50 (reservar online)</li>
+        </ul>
+
+        <h4>14h-16h: Stara Kopalnia em Walbrzych</h4>
+        <ul>
+          <li>Mina de carvao transformada em museu interativo (~10min do Ksiaz)</li>
+          <li>Tour subterraneo ~1h, PLN 40-60/adulto</li>
+          <li>Maquinas antigas, historia industrial + conexoes WWII</li>
+        </ul>
+
+        <h4>16h-17h: Partida para Torun</h4>
+        <p>Carro ~4h (300 km via A1), chegada ~21h</p>
+
+        <div class="tip">Custo estimado do dia: ~PLN 200-300/familia (ingressos + combustivel). Temperatura ~25C, levar agua e lanches.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TORUN -->
+  <div class="travel-connector"><span class="line"></span>Walbrzych > Torun (carro ~300 km, ~4h)<span class="line"></span></div>
+
+  <section class="section" id="torun">
+    <div class="section-header poland">
+      <span class="badge pl">Polonia</span>
+      <h2>Torun</h2>
+      <span class="period">16-17 Jul | 2 dias</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">16/Jul</span>
+        <span class="title">Old Town e Casa de Copernico</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Praca do Mercado: Prefeitura gotica, igrejas antigas</li>
+          <li>Casas burguesas hanseaticas</li>
+          <li>Casa de Copernico - museu interativo sobre o astronomo</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">17/Jul</span>
+        <span class="title">Muralhas Medievais e Partida</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Caminhada pelas muralhas medievais e torre inclinada</li>
+          <li>Provar gingerbread local (tradicao centenaria)</li>
+          <li>Tarde/noite: partida de carro para Gdansk (~2h30)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- GDANSK -->
+  <div class="travel-connector"><span class="line"></span>Torun > Gdansk (carro ~2h30)<span class="line"></span></div>
+
+  <section class="section" id="gdansk">
+    <div class="section-header poland">
+      <span class="badge pl">Polonia</span>
+      <h2>Gdansk / Malbork</h2>
+      <span class="period">17-18 Jul | 1-2 dias</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">17-18</span>
+        <span class="title">Long Market e Malbork (a decidir)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Dlugi Targ: Fonte de Netuno, casas douradas, Amber Museum</li>
+          <li>Torre da Prefeitura para vistas</li>
+          <li>Day trip Malbork: castelo teutonico (UNESCO, 1274) - trem ~1h</li>
+        </ul>
+        <div class="question">Decidir: tempo suficiente para visitar Gdansk antes do voo 18/Jul? Vale a pena ou ir direto ao aeroporto?</div>
+        <div class="transport">Devolver carro: 18/Jul Gdansk Aeroporto ate 11h. Voo para Veneza ate 13h.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ITALIA ===== -->
+
+  <div class="travel-connector"><span class="line"></span>Voo Gdansk > Veneza Marco Polo<span class="line"></span></div>
+
+  <!-- VENEZA 1 -->
+  <section class="section" id="veneza">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>Veneza - Festa del Redentore</h2>
+      <span class="period">18-19 Jul | 1-2 noites</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">18/Jul</span>
+        <span class="title">Chegada + Foguetorio do Redentore</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Chegada do voo, check-in hotel</li>
+          <li>Noite: Festa del Redentore - show de fogos de artificio sobre a laguna</li>
+          <li>Sem compromisso turistico pesado, apenas curtir</li>
+        </ul>
+        <div class="tip">Redentore e um dos eventos mais bonitos de Veneza - vale muito a pena!</div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">19/Jul</span>
+        <span class="title">Veneza passeio leve (opcional)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Praca e Basilica de San Marco</li>
+          <li>Palacio Ducal</li>
+          <li>Bairro Dorsoduro (menos turistico)</li>
+          <li>Fim de tarde em Cannaregio</li>
+          <li>Opcional: ilhas Burano ou Murano (meio dia)</li>
+        </ul>
+        <div class="tip">Veneza cansa fisicamente - aproveite as noites quando esvazia.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLORENCA -->
+  <div class="travel-connector"><span class="line"></span>Trem alta velocidade Veneza > Florenca (~2h)<span class="line"></span></div>
+
+  <section class="section" id="florenca">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>Florenca</h2>
+      <span class="period">19-22 Jul | 4 noites</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">20/Jul</span>
+        <span class="title">Duomo e Centro Historico</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Duomo (exterior + catedral)</li>
+          <li>Centro historico a pe</li>
+          <li>Piazzale Michelangelo ao por do sol</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">21/Jul</span>
+        <span class="title">Uffizi ou Accademia + Santa Croce</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Manha: Galeria Uffizi ou Accademia (David de Michelangelo)</li>
+          <li>Tarde: Basilica de Santa Croce</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">22/Jul</span>
+        <span class="title">Palazzo Vecchio + Oltrarno</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Palazzo Vecchio</li>
+          <li>Oltrarno - bairro dos artesaos</li>
+          <li>Jantares tranquilos, nada corrido</li>
+        </ul>
+        <div class="tip">Julho e quente: monumentos cedo, tardes livres!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIENA -->
+  <div class="travel-connector"><span class="line"></span>Trem ou carro Florenca > Siena (~1h30)<span class="line"></span></div>
+
+  <section class="section" id="siena">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>Siena</h2>
+      <span class="period">23-25 Jul | 2 noites</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">23-24</span>
+        <span class="title">Piazza del Campo, Duomo, noites magicas</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Piazza del Campo</li>
+          <li>Duomo de Siena</li>
+          <li>Caminhar sem rumo a noite (magico)</li>
+        </ul>
+        <div class="tip">Se coincidir com dias proximos ao Palio (2 Jul ou 16 Ago), a cidade fica intensa e cheia.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VAL D'ORCIA -->
+  <div class="travel-connector"><span class="line"></span>Carro Siena > Val d'Orcia<span class="line"></span></div>
+
+  <section class="section" id="valdorcia">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>Val d'Orcia</h2>
+      <span class="period">25 Jul | 1 noite</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">25/Jul</span>
+        <span class="title">Pienza, Montalcino, campo toscano</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Base sugerida: Pienza ou arredores</li>
+          <li>Pienza - vilas, muralhas, estradas medievais</li>
+          <li>Montalcino - vinho Brunello</li>
+        </ul>
+        <div class="tip">Dormir no campo da respiro depois das cidades. Alugar carro aqui se ainda nao tiver.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOLTERRA -->
+  <div class="travel-connector"><span class="line"></span>Carro Val d'Orcia > San Gimignano > Volterra<span class="line"></span></div>
+
+  <section class="section" id="volterra">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>San Gimignano + Volterra</h2>
+      <span class="period">26 Jul | 1 noite</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">26/Jul</span>
+        <span class="title">Torres medievais e atmosfera crua</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <h4>San Gimignano</h4>
+        <ul>
+          <li>Torres medievais iconicas</li>
+          <li>Chegar cedo ou no fim da tarde (menos turistas)</li>
+        </ul>
+        <h4>Volterra (pernoite)</h4>
+        <ul>
+          <li>Atmosfera medieval crua, pouco turistica a noite</li>
+          <li>Otima escolha para dormir</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LUCCA -->
+  <div class="travel-connector"><span class="line"></span>Carro Volterra > Lucca<span class="line"></span></div>
+
+  <section class="section" id="lucca">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>Lucca</h2>
+      <span class="period">27 Jul | 1 noite</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">27/Jul</span>
+        <span class="title">Muralhas e centro compacto</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Manha livre em Volterra</li>
+          <li>Tarde: chegada em Lucca</li>
+          <li>Caminhar ou pedalar sobre as muralhas</li>
+          <li>Centro compacto e relaxante</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENEZA RETORNO -->
+  <div class="travel-connector"><span class="line"></span>Trem Lucca > Florenca > Veneza (4-5h total)<span class="line"></span></div>
+
+  <section class="section" id="retorno">
+    <div class="section-header italy">
+      <span class="badge it">Italia</span>
+      <h2>Veneza (retorno) e Volta</h2>
+      <span class="period">28-30 Jul</span>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">28/Jul</span>
+        <span class="title">Lucca > Veneza (trem)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Trem Lucca > Florenca, depois Frecciarossa Florenca > Veneza</li>
+          <li>Chegada tarde/inicio da noite</li>
+          <li>Pernoite em Veneza</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-header" onclick="toggle(this)">
+        <span class="date">30/Jul</span>
+        <span class="title">Voo Veneza > Recife (19h)</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div class="day-body">
+        <ul>
+          <li>Dia livre em Veneza - sem correria</li>
+          <li>Almoco tranquilo antes do aeroporto</li>
+          <li>Voo 19h</li>
+        </ul>
+        <div class="tip">Voce ja esta em Veneza, sem mala arrastada em estacao. Tranquilo.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section id="checklist">
+    <div class="checklist">
+      <h2>Checklist de Reservas</h2>
+      <label><input type="checkbox"><span>Apartamento Cracovia 08-12/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Wroclaw 13-15/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Torun 16-17/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Veneza 18-19/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Florenca 19-22/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Siena 23-24/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Val d'Orcia 25/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Volterra 26/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Lucca 27/Jul</span></label>
+      <label><input type="checkbox"><span>Hospedagem Veneza retorno 28-29/Jul</span></label>
+      <label><input type="checkbox"><span>Aluguel carro Polonia (12-18/Jul)</span></label>
+      <label><input type="checkbox"><span>Seguro carro Polonia</span></label>
+      <label><input type="checkbox"><span>Aluguel carro Toscana (25-27/Jul)</span></label>
+      <label><input type="checkbox"><span>Voo Gdansk > Veneza (18/Jul)</span></label>
+      <label><input type="checkbox"><span>Ingressos Wawel (Cracovia)</span></label>
+      <label><input type="checkbox"><span>Ingressos Wieliczka (mina de sal)</span></label>
+      <label><input type="checkbox"><span>Tour Auschwitz-Birkenau</span></label>
+      <label><input type="checkbox"><span>Ingressos Castelo Ksiaz + tuneis</span></label>
+      <label><input type="checkbox"><span>Ingressos Uffizi ou Accademia (Florenca)</span></label>
+    </div>
+  </section>
+
+  <!-- RESUMO -->
+  <div class="logistics">
+    <h2>Resumo por Cidade</h2>
+    <table class="summary-table">
+      <tr><th>Cidade</th><th>Datas</th><th>Noites</th><th>Pais</th></tr>
+      <tr><td>Cracovia</td><td>09-12 Jul</td><td>3-4</td><td>Polonia</td></tr>
+      <tr><td>Wroclaw</td><td>13-15 Jul</td><td>2-3</td><td>Polonia</td></tr>
+      <tr><td>Silesia (day trip)</td><td>16 Jul</td><td>-</td><td>Polonia</td></tr>
+      <tr><td>Torun</td><td>16-17 Jul</td><td>1-2</td><td>Polonia</td></tr>
+      <tr><td>Gdansk</td><td>17-18 Jul</td><td>0-1</td><td>Polonia</td></tr>
+      <tr><td>Veneza</td><td>18-19 Jul</td><td>1-2</td><td>Italia</td></tr>
+      <tr><td>Florenca</td><td>19-22 Jul</td><td>3-4</td><td>Italia</td></tr>
+      <tr><td>Siena</td><td>23-24 Jul</td><td>2</td><td>Italia</td></tr>
+      <tr><td>Val d'Orcia</td><td>25 Jul</td><td>1</td><td>Italia</td></tr>
+      <tr><td>San Gimignano + Volterra</td><td>26 Jul</td><td>1</td><td>Italia</td></tr>
+      <tr><td>Lucca</td><td>27 Jul</td><td>1</td><td>Italia</td></tr>
+      <tr><td>Veneza (retorno)</td><td>28-30 Jul</td><td>2</td><td>Italia</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+function toggle(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+// Highlight active nav on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+
+</body>
+</html>
